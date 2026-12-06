@@ -352,6 +352,21 @@ public:
         return S1.substr(0, S1.length() - Delim.length());
     }
 
+    static string JoinString(string arrString[], short Length, string Delim)
+    {
+        if (Length == 0)
+            return "";
+
+        string S1 = "";
+
+        for (short i = 0; i < Length; i++)
+        {
+            S1 = S1 + arrString[i] + Delim;
+        }
+
+        return S1.substr(0, S1.length() - Delim.length());
+    }
+
     static string ReverseWordsInString(string S1)
     {
         vector<string> vString;
