@@ -1,4 +1,4 @@
-#pragma warning(disable : 4996)
+
 #pragma once
 
 #include <iostream>
@@ -198,10 +198,12 @@ public:
 
     static string GetWeekDayName(short DayOfWeekOrder)
     {
+        if (DayOfWeekOrder < 0 || DayOfWeekOrder > 6)
+            return "";
+
         string arrWeekDaysName[7] = { "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" };
         return arrWeekDaysName[DayOfWeekOrder];
     }
-
   
     string GetWeekDayName()
     {
@@ -273,7 +275,7 @@ public:
     // 2. Day Order & Date Conversion Functions
     // ==========================================
 
-    static short GetNumberOfDaysFromTheBeginingOfTheYear(short year, short month, short day)
+    static short GetNumberOfDaysFromTheBeginningOfTheYear(short year, short month, short day)
     {
         short TotalDays = 0;
         for (short i = 1; i < month; i++)
@@ -283,9 +285,9 @@ public:
         return TotalDays + day;
     }
 
-    short GetNumberOfDaysFromTheBeginingOfTheYear()
+    short GetNumberOfDaysFromTheBeginningOfTheYear()
     {
-        return GetNumberOfDaysFromTheBeginingOfTheYear(_Year, _Month, _Day);
+        return GetNumberOfDaysFromTheBeginningOfTheYear(_Year, _Month, _Day);
     }
 
     static clsDate GetDateFromDayOrderInYear(short DayOrderInYear, short year)
@@ -315,12 +317,13 @@ public:
     static clsDate GetSystemDate()
     {
         time_t t = time(0);
-        tm* now = localtime(&t);
+        tm now;
+        localtime_s(&now, &t);
 
         short Day, Month, Year;
-        Year = now->tm_year + 1900;
-        Month = now->tm_mon + 1;
-        Day = now->tm_mday;
+        Year = now.tm_year + 1900;
+        Month = now.tm_mon + 1;
+        Day = now.tm_mday;
 
         return clsDate(Day, Month, Year);
     }
@@ -447,7 +450,7 @@ public:
 
     static clsDate IncreaseDateByXDays(clsDate Date, short DaysToAdd)
     {
-        for (short i = 1; i <= DaysToAdd; i++)
+        for (int i = 1; i <= DaysToAdd; i++)
         {
             Date = IncreaseDateByOneDay(Date);
         }
@@ -631,7 +634,7 @@ public:
 
     static clsDate DecreaseDateByXDays(clsDate Date, short DaysToRemove)
     {
-        for (short i = 1; i <= DaysToRemove; i++)
+        for (int i = 1; i <= DaysToRemove; i++)
         {
             Date = DecreaseDateByOneDay(Date);
         }
@@ -919,80 +922,23 @@ public:
         return VacationStart;
     }
 
-    // ==========================================
-    // 8. Date Periods & Overlap Operations
-    // ==========================================
-
-   /*struct stPeriod
+    static int CalculateMyAgeInDays(clsDate DateOfBirth)
     {
-        clsDate StartDate;
-        clsDate EndDate;
-    };
-
-    bool IsOverlapPeriods(stPeriod Period1, stPeriod Period2)
-    {
-        if (CompareDates(Period2.EndDate, Period1.StartDate) == enDateCompare::Before ||
-            CompareDates(Period2.StartDate, Period1.EndDate) == enDateCompare::After)
-            return false;
-        else
-            return true;
+        return GetDiffInDaysBetweenTwoDates(DateOfBirth, GetSystemDate(), true);
     }
 
-    int GetPeriodLengthInDays(stPeriod Period, bool IncludeEndDate = false)
-    {
-        return GetDiffInDaysBetWeenTwoDates(Period.StartDate, Period.EndDate, IncludeEndDate);
-    }
-
-    bool IsDateInPeriod(stPeriod Period, clsDate Date)
-    {
-        return !(CompareDates(Date, Period.StartDate) == enDateCompare::Before ||
-            CompareDates(Date, Period.EndDate) == enDateCompare::After);
-    }
-
-    int CountOverlapDays(stPeriod Period1, stPeriod Period2)
-    {
-        int Period1Length = GetPeriodLengthInDays(Period1, true);
-        int Period2Length = GetPeriodLengthInDays(Period2, true);
-        int OverlapDays = 0;
-
-        if (!IsOverlapPeriods(Period1, Period2))
-            return 0;
-
-        if (Period1Length < Period2Length)
-        {
-            while (IsDate1BeforeDate2(Period1.StartDate, Period1.EndDate))
-            {
-                if (IsDateInPeriod(Period2, Period1.StartDate))
-                    OverlapDays++;
-
-                Period1.StartDate = IncreaseDateByOneDay(Period1.StartDate);
-            }
-            if (IsDateInPeriod(Period2, Period1.EndDate))
-                OverlapDays++;
-        }
-        else
-        {
-            while (IsDate1BeforeDate2(Period2.StartDate, Period2.EndDate))
-            {
-                if (IsDateInPeriod(Period1, Period2.StartDate))
-                    OverlapDays++;
-
-                Period2.StartDate = IncreaseDateByOneDay(Period2.StartDate);
-            }
-            if (IsDateInPeriod(Period1, Period2.EndDate))
-                OverlapDays++;
-        }
-
-        return OverlapDays;
-    }*/
+   
 
     // ==========================================
-    // 9. String Formatting & Parsing Operations
+    // 8. String Formatting & Parsing Operations
     // ==========================================
 
     static clsDate StringToDate(string DateString)
     {
         vector<string> vDate = clsString::Split(DateString, "/");
+        if (vDate.size() < 3)
+            return clsDate(0, 0, 0);
+
         return clsDate(stoi(vDate[0]), stoi(vDate[1]), stoi(vDate[2]));
     }
 
@@ -1021,7 +967,7 @@ public:
     }
 
     // ==========================================
-    // 10. Number To Text Function
+    // 9. Number To Text Function
     // ==========================================
 
     static string NumberToText(long long Number)
